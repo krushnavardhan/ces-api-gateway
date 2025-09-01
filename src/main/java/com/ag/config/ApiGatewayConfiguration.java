@@ -4,6 +4,7 @@ import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.client.RestTemplate;
 
 @Configuration
 public class ApiGatewayConfiguration {
@@ -15,5 +16,10 @@ public class ApiGatewayConfiguration {
 				.route(p -> p.path("/currency-conversion/**").uri("lb://currency-conversion"))
 				.route(p -> p.path("/auth-service/**").uri("lb://auth-service"))
 				.build();
+	}
+	
+	@Bean
+	public RestTemplate restTemplate() {
+		return new RestTemplate();
 	}
 }

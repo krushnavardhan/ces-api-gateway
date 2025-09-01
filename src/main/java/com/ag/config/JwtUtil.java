@@ -1,24 +1,36 @@
 package com.ag.config;
 
-import java.security.Key;
-
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
-
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.io.Decoders;
-import io.jsonwebtoken.security.Keys;
+import org.springframework.web.client.RestTemplate;
 
 @Component
 public class JwtUtil {
+	
+	@Autowired
+	private RestTemplate restTemplate;
 
-	private static final String SECRET_KEY = "e3f1a9b8c4d2e56f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f";
+	public boolean validateToken(String token) {
+		try {
+			// Endpoint of your Auth-Service
+			// TODO: Need to change below URL from static to dynamic
+			String url = "http://localhost:9765/auth-service/auth/validateToken";
 
-	public void validateToken(String token) {
-		Jwts.parserBuilder().setSigningKey(getSignInKey()).build().parseClaimsJws(token); // will throw exception if invalid
-	}
+			HttpHeaders headers = new HttpHeaders();
+			headers.setContentType(MediaType.APPLICATION_JSON);
+			String requestBody = "{ \"accessToken\": \"" + token + "\" }";
+			HttpEntity<String> entity = new HttpEntity<>(requestBody, headers);
 
-	private Key getSignInKey() {
-		byte[] keyBytes = Decoders.BASE64.decode(SECRET_KEY);
-		return Keys.hmacShaKeyFor(keyBytes);
+			// Calling auth-service
+			ResponseEntity<Boolean> response = restTemplate.postForEntity(url, entity, Boolean.class);
+			return response.getBody() != null && response.getBody();
+		} catch (Exception e) {
+			System.out.println(e);
+			return false;
+		}
 	}
 }
